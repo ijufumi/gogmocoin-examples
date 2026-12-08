@@ -101,10 +101,13 @@ go run app/public/ws/trades/main.go
 
 ### REST API サンプル
 
-- **account_margin**: 証拠金情報の取得
+- **account_margin**: 余力情報の取得（追証ステータス・証拠金維持率・現物取引余力なども表示）
 - **account_assets**: 資産残高の取得
-- **orders**: 注文情報の取得
-- **executions**: 約定情報の取得
+- **exchange_fee_history**: 取引所レバレッジ手数料・手数料返金履歴の取得（ページング対応）
+- **withdrawal_addresses**: 登録済み出金先アドレスの取得（参照のみ）
+- **withdrawal_status**: 暗号資産出金依頼のステータス照会（注文ID / クライアント注文ID）
+- **orders**: 注文情報の取得（注文ID / クライアント注文ID）
+- **executions**: 約定情報の取得（注文ID / 約定ID / クライアント注文ID）
 - **last_executions**: 最新の約定情報の取得
 - **position_summary**: ポジション情報のサマリー取得
 - **change_order**: 注文の変更
@@ -121,7 +124,17 @@ go run app/private/rest/account_assets/main.go
 
 # 注文情報の取得
 go run app/private/rest/orders/main.go
+
+# 手数料履歴の取得
+go run app/private/rest/exchange_fee_history/main.go
+
+# 出金先アドレスの取得
+go run app/private/rest/withdrawal_addresses/main.go
 ```
+
+**注意**: `orders` / `executions` / `withdrawal_status` / `change_order` のサンプルに含まれる注文ID・クライアント注文IDはダミー値です。実行前に自分の値へ置き換えてください。
+
+**補足**: gogmocoin v2.14 では新規注文（`OrderWithRequest`）・決済注文・暗号資産の出金依頼（`Withdrawal`）・出金取消（`CancelWithdrawal`）なども利用できますが、実際に資産が動く操作のため、このリポジトリではサンプル化していません。
 
 ### WebSocket API サンプル
 
@@ -168,6 +181,16 @@ func main() {
 
 - REST API: エラーが発生した場合は `log.Println` でログを出力してreturn
 - WebSocket API: 共通の受信ループ（`internal/wsrunner`）を使用し、`Ctrl-C`（SIGINT/SIGTERM）を受信すると購読を解除してから安全に終了します
+
+### クライアント注文ID（clientOrderId）
+
+gogmocoin v2.14 以降では、注文時に任意の識別子（英数字 1〜36 文字）を `model.OrderReq.ClientOrderID` で指定し、その値で注文・約定を照会できます。形式が不正な値はリクエスト送信前にエラーになります:
+
+```go
+// 照会
+ordersRes, err := client.OrdersByClientOrderIDs("myorder20261208001")
+executionsRes, err := client.ExecutionsByClientOrderID("myorder20261208001")
+```
 
 ### WebSocket の共通受信ループ
 
