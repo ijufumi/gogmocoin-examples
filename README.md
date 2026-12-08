@@ -22,7 +22,7 @@ app/
 
 ### 必要なもの
 
-- Go 1.25以上
+- Go 1.26以上
 - GMO CoinのAPIキーとシークレット（プライベートAPIを使用する場合）
 
 ### インストール
@@ -134,7 +134,7 @@ go run app/private/rest/withdrawal_addresses/main.go
 
 **注意**: `orders` / `executions` / `withdrawal_status` / `change_order` のサンプルに含まれる注文ID・クライアント注文IDはダミー値です。実行前に自分の値へ置き換えてください。
 
-**補足**: gogmocoin v2.14 では新規注文（`OrderWithRequest`）・決済注文・暗号資産の出金依頼（`Withdrawal`）・出金取消（`CancelWithdrawal`）なども利用できますが、実際に資産が動く操作のため、このリポジトリではサンプル化していません。
+**補足**: gogmocoin v2 では新規注文（`OrderWithRequest`）・決済注文・暗号資産の出金依頼（`Withdrawal`）・出金取消（`CancelWithdrawal`）なども利用できますが、実際に資産が動く操作のため、このリポジトリではサンプル化していません。
 
 ### WebSocket API サンプル
 
